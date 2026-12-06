@@ -1,0 +1,367 @@
+{
+  "project_shape": "fullstack",
+  "name": "刻度影读台",
+  "modules": [
+    {
+      "id": "raster",
+      "path": "domain/raster.js",
+      "symbols": [
+        "raster"
+      ],
+      "used_by": [
+        "grayscale"
+      ],
+      "responsibility": "将受限灰度、椭圆与刻度配置纳入处理"
+    },
+    {
+      "id": "ellipse",
+      "path": "domain/ellipse.js",
+      "symbols": [
+        "ellipse",
+        "mapPoint"
+      ],
+      "used_by": [
+        "grayscale",
+        "ellipse",
+        "radial",
+        "overlay"
+      ],
+      "responsibility": "将受限灰度、椭圆与刻度配置纳入处理。把归正角与半径映射到图像坐标。逐半径比较中心与两侧，记录支撑及覆盖。预览图叠加标定弧、刻度和判定相关射线"
+    },
+    {
+      "id": "run",
+      "path": "domain/run.js",
+      "symbols": [
+        "run"
+      ],
+      "used_by": [
+        "grayscale",
+        "ellipse",
+        "ticks",
+        "radial",
+        "peaks",
+        "ambiguity",
+        "interpolation",
+        "reading",
+        "overlay",
+        "export"
+      ],
+      "responsibility": "驱动该仓对外前端和 API 的领域计算，组装呈现及导出结果"
+    },
+    {
+      "id": "sample",
+      "path": "domain/sample.js",
+      "symbols": [
+        "gray"
+      ],
+      "used_by": [
+        "ellipse",
+        "radial"
+      ],
+      "responsibility": "把归正角与半径映射到图像坐标。逐半径比较中心与两侧，记录支撑及覆盖"
+    },
+    {
+      "id": "evidence",
+      "path": "domain/evidence.js",
+      "symbols": [
+        "inspectRay"
+      ],
+      "used_by": [
+        "ellipse",
+        "radial",
+        "peaks",
+        "ambiguity",
+        "export"
+      ],
+      "responsibility": "把归正角与半径映射到图像坐标。逐半径比较中心与两侧，记录支撑及覆盖。遍历整周并去重彼此非常接近的局部峰。用竞争峰和证据门槛识别读数歧义。输出盘面设置、扫角、候选及读数证据"
+    },
+    {
+      "id": "ticks",
+      "path": "domain/ticks.js",
+      "symbols": [
+        "ticks"
+      ],
+      "used_by": [
+        "ticks",
+        "interpolation",
+        "overlay"
+      ],
+      "responsibility": "将严格单调的刻度对应展开为有向角区间。沿指定方向匹配角区间并插值。预览图叠加标定弧、刻度和判定相关射线"
+    },
+    {
+      "id": "angles",
+      "path": "domain/angles.js",
+      "symbols": [
+        "wrap"
+      ],
+      "used_by": [
+        "ticks",
+        "interpolation"
+      ],
+      "responsibility": "将严格单调的刻度对应展开为有向角区间。沿指定方向匹配角区间并插值"
+    },
+    {
+      "id": "interpolate",
+      "path": "domain/interpolate.js",
+      "symbols": [
+        "interpolate"
+      ],
+      "used_by": [
+        "ticks",
+        "interpolation",
+        "reading"
+      ],
+      "responsibility": "将严格单调的刻度对应展开为有向角区间。沿指定方向匹配角区间并插值。产出可读、证据弱、竞争或量程外状态"
+    },
+    {
+      "id": "sweep",
+      "path": "domain/sweep.js",
+      "symbols": [
+        "sweep"
+      ],
+      "used_by": [
+        "peaks"
+      ],
+      "responsibility": "遍历整周并去重彼此非常接近的局部峰"
+    },
+    {
+      "id": "peaks",
+      "path": "domain/peaks.js",
+      "symbols": [
+        "peaks"
+      ],
+      "used_by": [
+        "peaks",
+        "ambiguity"
+      ],
+      "responsibility": "遍历整周并去重彼此非常接近的局部峰。用竞争峰和证据门槛识别读数歧义"
+    },
+    {
+      "id": "decide",
+      "path": "domain/decide.js",
+      "symbols": [
+        "decide"
+      ],
+      "used_by": [
+        "ambiguity",
+        "reading",
+        "overlay",
+        "export"
+      ],
+      "responsibility": "用竞争峰和证据门槛识别读数歧义。产出可读、证据弱、竞争或量程外状态。预览图叠加标定弧、刻度和判定相关射线。输出盘面设置、扫角、候选及读数证据"
+    },
+    {
+      "id": "http",
+      "path": "server/routes.js",
+      "responsibility": "分发静态资源、返回示例和运行结果，将输入错误变成 HTTP 响应"
+    },
+    {
+      "id": "browser",
+      "path": "web/app.js",
+      "responsibility": "从用户控件或文件接收输入，呈现领域输出并发起下载"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "grayscale",
+      "name": "仪表灰度",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "raster",
+        "ellipse",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 raster、ellipse、run 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "将受限灰度、椭圆与刻度配置纳入处理",
+      "failure": "像素数或配置非法时拒绝",
+      "verification": "node tools/check.js grayscale"
+    },
+    {
+      "id": "ellipse",
+      "name": "椭圆归正",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "ellipse",
+        "sample",
+        "evidence",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 mapPoint、gray、inspectRay 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "把归正角与半径映射到图像坐标",
+      "failure": "图外样本保留缺失而不当暗线",
+      "verification": "node tools/check.js ellipse"
+    },
+    {
+      "id": "ticks",
+      "name": "有向刻度",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "ticks",
+        "angles",
+        "interpolate",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 ticks、wrap、interpolate 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "将严格单调的刻度对应展开为有向角区间",
+      "failure": "重复角、方向不符或数值折返都失败",
+      "verification": "node tools/check.js ticks"
+    },
+    {
+      "id": "radial",
+      "name": "径向对照",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "evidence",
+        "sample",
+        "ellipse",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 inspectRay、gray、mapPoint 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "逐半径比较中心与两侧，记录支撑及覆盖",
+      "failure": "弱暗线和低覆盖不能直接成为可用峰",
+      "verification": "node tools/check.js radial"
+    },
+    {
+      "id": "peaks",
+      "name": "搜索峰值",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "sweep",
+        "peaks",
+        "evidence",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 sweep、peaks、inspectRay 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "遍历整周并去重彼此非常接近的局部峰",
+      "failure": "周界附近峰采用环形邻域比较",
+      "verification": "node tools/check.js peaks"
+    },
+    {
+      "id": "ambiguity",
+      "name": "歧义",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "decide",
+        "peaks",
+        "evidence",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 decide、peaks、inspectRay 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "用竞争峰和证据门槛识别读数歧义",
+      "failure": "证据竞争时不发单一读数",
+      "verification": "node tools/check.js ambiguity"
+    },
+    {
+      "id": "interpolation",
+      "name": "刻度插值",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "interpolate",
+        "ticks",
+        "angles",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 interpolate、ticks、wrap 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "沿指定方向匹配角区间并插值",
+      "failure": "校准弧外的方向没有数值估计",
+      "verification": "node tools/check.js interpolation"
+    },
+    {
+      "id": "reading",
+      "name": "读数",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "decide",
+        "interpolate",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 decide、interpolate、run 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "产出可读、证据弱、竞争或量程外状态",
+      "failure": "仅通过门槛且落在刻度弧时有读数",
+      "verification": "node tools/check.js reading"
+    },
+    {
+      "id": "overlay",
+      "name": "描线",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "ellipse",
+        "ticks",
+        "decide",
+        "run"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 mapPoint、ticks、decide 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "预览图叠加标定弧、刻度和判定相关射线",
+      "failure": "叠加切换不会改变读数证据",
+      "verification": "node tools/check.js overlay"
+    },
+    {
+      "id": "export",
+      "name": "证据下载",
+      "entry": "POST /api/dial-sighting/run",
+      "module_ids": [
+        "run",
+        "decide",
+        "evidence"
+      ],
+      "steps": [
+        "校验并解构当前操作输入",
+        "通过 run、decide、inspectRay 生成领域结果",
+        "返回可由界面、预览或导出读取的结果"
+      ],
+      "success": "输出盘面设置、扫角、候选及读数证据",
+      "failure": "拒读可导出状态但无单值",
+      "verification": "node tools/check.js export"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "将受限灰度、椭圆与刻度配置纳入处理",
+      "把归正角与半径映射到图像坐标",
+      "将严格单调的刻度对应展开为有向角区间",
+      "逐半径比较中心与两侧，记录支撑及覆盖",
+      "遍历整周并去重彼此非常接近的局部峰",
+      "用竞争峰和证据门槛识别读数歧义",
+      "沿指定方向匹配角区间并插值",
+      "产出可读、证据弱、竞争或量程外状态",
+      "预览图叠加标定弧、刻度和判定相关射线",
+      "输出盘面设置、扫角、候选及读数证据"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "project_shape": "fullstack",
+  "language": "JavaScript",
+  "platforms": [
+    "Linux"
+  ],
+  "runtime": "Node.js 20+",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "node tools/build.js",
+  "run_command": "node server/main.js",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "grayscale",
+      "command": "node tools/check.js grayscale"
+    },
+    {
+      "workflow_id": "ellipse",
+      "command": "node tools/check.js ellipse"
+    },
+    {
+      "workflow_id": "ticks",
+      "command": "node tools/check.js ticks"
+    },
+    {
+      "workflow_id": "radial",
+      "command": "node tools/check.js radial"
+    },
+    {
+      "workflow_id": "peaks",
+      "command": "node tools/check.js peaks"
+    },
+    {
+      "workflow_id": "ambiguity",
+      "command": "node tools/check.js ambiguity"
+    },
+    {
+      "workflow_id": "interpolation",
+      "command": "node tools/check.js interpolation"
+    },
+    {
+      "workflow_id": "reading",
+      "command": "node tools/check.js reading"
+    },
+    {
+      "workflow_id": "overlay",
+      "command": "node tools/check.js overlay"
+    },
+    {
+      "workflow_id": "export",
+      "command": "node tools/check.js export"
+    }
+  ]
+}
