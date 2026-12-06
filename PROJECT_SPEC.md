@@ -32,8 +32,15 @@
 | 描线 | 预览图叠加标定弧、刻度和判定相关射线 | 叠加切换不会改变读数证据 | `node tools/check.js overlay` |
 | 证据下载 | 输出盘面设置、扫角、候选及读数证据 | 拒读可导出状态但无单值 | `node tools/check.js export` |
 
+| 跨零刻度 | 跨零和短缺帧能连接为同一角度轨迹 | 缺证帧没有读数 | `node tools/check.js tracking-wrap-and-gap` |
+| 竞争峰筛选 | 利用相邻帧排除单次伪峰 | 伪峰仍作为候选证据保留 | `node tools/check.js tracking-rejects-transient-peak` |
+| 轨迹歧义 | 两条持续可行轨迹在差距不足时给出拒读 | 不可因任意排序公布伪确定读数 | `node tools/check.js tracking-persistent-ambiguity` |
+| 采集时序 | 按时刻与最大缺帧限制裁决速度 | 重复时刻被拒，无法连通的候选不输出读数 | `node tools/check.js tracking-timing-constraints` |
+
 ## 接口
 
 `GET /api/dial-sighting/demo` 返回示例。`POST /api/dial-sighting/run` 接收 `application/json`，参数越界或不满足领域约束时返回 `422`，畸形 JSON 返回 `400`。
 
 项目不引入通用测试套件。每项生产检查从示例和固定变体驱动已有业务入口。
+
+`GET /api/dial-sighting/analysis-example` 提供「序列表针跟踪」示例。`POST /api/dial-sighting/analysis` 执行分析并返回结果。

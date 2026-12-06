@@ -33,3 +33,9 @@ table {width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:
 th,td {padding:.34rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--muted) 30%,transparent);white-space:nowrap;}
 th {position:sticky;top:0;background:var(--panel);color:var(--accent);}
 @media(max-width:790px) {.workspace {grid-template-columns:1fr;}}
+
+.analysis summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; }
+.analysis[open] summary { margin-bottom: 1rem; }
+.analysis textarea { display: block; width: 100%; margin-top: 0.4rem; resize: vertical; font: 0.9rem ui-monospace, monospace; }
+.analysis img { display: block; width: min(100%, 66rem); margin: 1rem 0; }
+.analysis [hidden] { display: none; }

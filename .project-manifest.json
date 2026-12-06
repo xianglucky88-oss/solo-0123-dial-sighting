@@ -159,6 +159,49 @@
       "id": "browser",
       "path": "web/app.js",
       "responsibility": "从用户控件或文件接收输入，呈现领域输出并发起下载"
+    },
+    {
+      "id": "analysis",
+      "path": "domain/analysis.js",
+      "symbols": [
+        "analyze",
+        "example"
+      ],
+      "used_by": [
+        "tracking-wrap-and-gap",
+        "tracking-rejects-transient-peak",
+        "tracking-persistent-ambiguity",
+        "tracking-timing-constraints"
+      ],
+      "responsibility": "核验请求并编排序列表针跟踪"
+    },
+    {
+      "id": "tracking-frame",
+      "path": "domain/tracking/frame.js",
+      "symbols": [
+        "observeFrame"
+      ],
+      "used_by": [
+        "tracking-wrap-and-gap",
+        "tracking-rejects-transient-peak",
+        "tracking-persistent-ambiguity",
+        "tracking-timing-constraints"
+      ],
+      "responsibility": "将帧内波峰转换为展开刻度上的候选证据"
+    },
+    {
+      "id": "tracking-path",
+      "path": "domain/tracking/path.js",
+      "symbols": [
+        "solveTrack"
+      ],
+      "used_by": [
+        "tracking-wrap-and-gap",
+        "tracking-rejects-transient-peak",
+        "tracking-persistent-ambiguity",
+        "tracking-timing-constraints"
+      ],
+      "responsibility": "按真实采集时刻求最优轨迹及帧内竞争路径"
     }
   ],
   "workflows": [
@@ -348,6 +391,90 @@
       "success": "输出盘面设置、扫角、候选及读数证据",
       "failure": "拒读可导出状态但无单值",
       "verification": "node tools/check.js export"
+    },
+    {
+      "id": "tracking-wrap-and-gap",
+      "name": "跨零刻度",
+      "entry": "POST /api/dial-sighting/analysis",
+      "module_ids": [
+        "analysis",
+        "tracking-frame",
+        "tracking-path",
+        "sweep",
+        "ellipse",
+        "interpolate"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "跨帧裁决整周角度、读数和真实歧义",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "跨零和短缺帧能连接为同一角度轨迹",
+      "failure": "缺证帧没有读数",
+      "verification": "node tools/check.js tracking-wrap-and-gap"
+    },
+    {
+      "id": "tracking-rejects-transient-peak",
+      "name": "竞争峰筛选",
+      "entry": "POST /api/dial-sighting/analysis",
+      "module_ids": [
+        "analysis",
+        "tracking-frame",
+        "tracking-path",
+        "sweep",
+        "ellipse",
+        "interpolate"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "跨帧裁决整周角度、读数和真实歧义",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "利用相邻帧排除单次伪峰",
+      "failure": "伪峰仍作为候选证据保留",
+      "verification": "node tools/check.js tracking-rejects-transient-peak"
+    },
+    {
+      "id": "tracking-persistent-ambiguity",
+      "name": "轨迹歧义",
+      "entry": "POST /api/dial-sighting/analysis",
+      "module_ids": [
+        "analysis",
+        "tracking-frame",
+        "tracking-path",
+        "sweep",
+        "ellipse",
+        "interpolate"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "跨帧裁决整周角度、读数和真实歧义",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "两条持续可行轨迹在差距不足时给出拒读",
+      "failure": "不可因任意排序公布伪确定读数",
+      "verification": "node tools/check.js tracking-persistent-ambiguity"
+    },
+    {
+      "id": "tracking-timing-constraints",
+      "name": "采集时序",
+      "entry": "POST /api/dial-sighting/analysis",
+      "module_ids": [
+        "analysis",
+        "tracking-frame",
+        "tracking-path",
+        "sweep",
+        "ellipse",
+        "interpolate"
+      ],
+      "steps": [
+        "校验当前素材和分析配置",
+        "跨帧裁决整周角度、读数和真实歧义",
+        "返回可核对的结果及中间证据"
+      ],
+      "success": "按时刻与最大缺帧限制裁决速度",
+      "failure": "重复时刻被拒，无法连通的候选不输出读数",
+      "verification": "node tools/check.js tracking-timing-constraints"
     }
   ],
   "complexity": {
@@ -361,7 +488,10 @@
       "沿指定方向匹配角区间并插值",
       "产出可读、证据弱、竞争或量程外状态",
       "预览图叠加标定弧、刻度和判定相关射线",
-      "输出盘面设置、扫角、候选及读数证据"
+      "输出盘面设置、扫角、候选及读数证据",
+      "跨帧裁决整周角度、读数和真实歧义",
+      "将帧内波峰转换为展开刻度上的候选证据",
+      "按真实采集时刻求最优轨迹及帧内竞争路径"
     ]
   }
 }

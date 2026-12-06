@@ -24,4 +24,12 @@ npm start
 
 使用人工椭圆标定和暗针假设。盘面截断、弱证据、多峰或校准范围外均可能拒读。
 
-`npm run build` 检查生产源码和工具的语法。`npm run check` 运行示例支持的十项生产流程校验。正式测试套件留待后续维护。
+`npm run build` 检查生产源码和工具的语法。`npm run check` 运行示例支持的十四项生产流程校验。正式测试套件留待后续维护。
+
+## 序列表针跟踪
+
+在浏览器的「序列表针跟踪」载入分析例、一次选择多张 PGM，或导入完整分析 JSON。`images` 提供灰度图像，`frames` 用 `image` 索引引用对应素材，每帧填写秒级 `time` 和 `ellipse`。整个序列共享 `ticks` 与 `settings`。`tracking.speed` 为度每秒，`gap` 为允许跨过的空帧数，`margin` 为整条候选轨迹的歧义分差。
+
+每帧提取量程内的候选峰，跟踪在展开后的有向刻度上约束角速度，并按时间差允许跨越短缺口。遇到两条解释相近的可行轨迹，歧义帧拒读。跨越缺口可连接前后观测，缺少可靠证据的帧仍保留拒读状态。输出保留各帧候选、读数和状态。
+
+`GET /api/dial-sighting/analysis-example` 返回完整分析示例。`POST /api/dial-sighting/analysis` 接收同格式 JSON。

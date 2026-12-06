@@ -9,3 +9,8 @@ async function request(path, options) {
   if (!response.ok) throw new Error(body.error || '请求失败');
   return body;
 }
+
+export async function fetchAnalysisExample() { return await request('/analysis-example'); }
+export async function submitAnalysis(input) {
+  return await request('/analysis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+}

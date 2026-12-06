@@ -51,6 +51,22 @@
     {
       "workflow_id": "export",
       "command": "node tools/check.js export"
+    },
+    {
+      "workflow_id": "tracking-wrap-and-gap",
+      "command": "node tools/check.js tracking-wrap-and-gap"
+    },
+    {
+      "workflow_id": "tracking-rejects-transient-peak",
+      "command": "node tools/check.js tracking-rejects-transient-peak"
+    },
+    {
+      "workflow_id": "tracking-persistent-ambiguity",
+      "command": "node tools/check.js tracking-persistent-ambiguity"
+    },
+    {
+      "workflow_id": "tracking-timing-constraints",
+      "command": "node tools/check.js tracking-timing-constraints"
     }
   ]
 }

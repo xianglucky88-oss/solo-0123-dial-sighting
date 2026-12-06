@@ -1,3 +1,4 @@
+import { mountAnalysis } from './analysis-panel.js';
 import { byId } from './dom.js';
 import { fetchDemo,submit } from './api.js';
 import { report } from './status.js';
@@ -41,3 +42,19 @@ byId('save').onclick = () => {
   downloadJson('针表读数.json',{imageSize:[image.width,image.height],...evidence});
 };
 demo();
+
+mountAnalysis({ hidden: ['images'], fromCurrent: () => current && (() => { const { ticks, settings } = readFields(current.image); return { ticks, settings }; })(), async loadFrames(files, previous) {
+    if (files.length < 2 || files.length > 16) throw new Error('请选择 2 至 16 张 PGM');
+    const images = [];
+    for (const file of files) images.push(await readPgm(file));
+    const base = current && readFields(current.image);
+    const model = base?.ellipse ?? previous.frames[0].ellipse;
+    const initial = base?.image ?? previous.images[previous.frames[0].image];
+    const frames = images.map((image, time) => {
+      const scale = Math.min(image.width / initial.width, image.height / initial.height);
+      const ellipse = { ...model, x: model.x / (initial.width - 1) * (image.width - 1), y: model.y / (initial.height - 1) * (image.height - 1),
+        a: Math.max(8, model.a * scale), b: Math.max(8, model.b * scale) };
+      return { image: time, time, ellipse };
+    });
+    return { images, frames, ticks: base?.ticks ?? previous.ticks, settings: base?.settings ?? previous.settings };
+  } });
